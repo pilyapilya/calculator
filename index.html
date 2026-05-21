@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор доставки из Китая</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F2EE;
+  --surface: #FFFFFF;
+  --surface2: #F0EDE8;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.15);
+  --text: #1A1917;
+  --text-muted: #7A7670;
+  --text-hint: #A8A49E;
+  --accent: #1A5C3A;
+  --accent-light: #EBF5EF;
+  --accent-mid: #2E8B57;
+  --accent-border: #7DC49A;
+  --amber: #92400E;
+  --amber-bg: #FEF3C7;
+  --amber-border: #F59E0B;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --font: 'Geologica', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-icon svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.logo-text { font-size: 15px; font-weight: 500; color: var(--text); }
+.logo-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+.btn-settings {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all .15s;
+}
+.btn-settings:hover { color: var(--text); border-color: var(--accent); }
+.btn-settings svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+.steps-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+  box-shadow: var(--shadow);
+}
+
+.step-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: var(--font);
+  font-weight: 400;
+  color: var(--text-hint);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+
+.step-btn .num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-hint);
+  flex-shrink: 0;
+  transition: all .2s;
+}
+
+.step-btn.active {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.step-btn.active .num {
+  background: var(--accent);
+  color: #fff;
+}
+.step-btn.done { color: var(--text-muted); cursor: pointer; }
+.step-btn.done .num {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.step-btn.done .num::after { content: '✓'; }
+.step-btn.done .num span { display: none; }
+
+.panel { display: none; animation: fadeIn .2s ease; }
+.panel.visible { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--text-hint);
+  margin-bottom: 16px;
+}
+
+.flabel {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.frow { margin-bottom: 16px; }
+.frow:last-child { margin-bottom: 0; }
+
+.tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.tag {
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: var(--font);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  color: var(--text-muted);
+  background: var(--surface);
+  transition: all .15s;
+  text-align: left;
+  line-height: 1.4;
+}
+.tag:hover { border-color: var(--accent-border); color: var(--text); }
+.tag.on { border-color: var(--accent); color: var(--accent); background: var(--accent-light); font-weight: 500; }
+.tag .tag-sub { font-size: 11px; display: block; margin-top: 2px; opacity: .7; font-weight: 400; }
+
+.seg {
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.seg button {
+  flex: 1;
+  padding: 9px 6px;
+  font-size: 13px;
+  font-family: var(--font);
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-strong);
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all .15s;
+}
+.seg button:last-child { border-right: none; }
+.seg button.on { background: var(--accent); color: #fff; font-weight: 500; }
+.seg button:not(.on):hover { background: var(--surface2); }
+
+input[type=number], input[type=password], input[type=text] {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: var(--font);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s;
+  -moz-appearance: textfield;
+}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input[type=number]:focus, input[type=password]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,92,58,.08); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.metric {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.metric-l { font-size: 11px; color: var(--text-hint); margin-bottom: 4px; }
+.metric-v { font-size: 17px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.tog-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tog-row:last-child { border-bottom: none; padding-bottom: 0; }
+.tog-row:first-child { padding-top: 0; }
+.tog-label { font-size: 14px; color: var(--text); }
+.tog-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.tog-sub a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+
+.tog {
+  width: 38px; height: 22px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: background .15s, border-color .15s;
+}
+.tog.on { background: var(--accent); border-color: var(--accent); }
+.tog::after {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  top: 2px; left: 2px;
+  transition: left .15s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+.tog.on::after { left: 18px; }
+
+.nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: var(--font);
+  font-weight: 500;
+  padding: 11px 24px;
+  transition: background .15s;
+}
+.btn-primary:hover { background: #154d30; }
+.btn-primary svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn-ghost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: var(--font);
+  padding: 11px 20px;
+  transition: all .15s;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--text); }
+.btn-ghost svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+.cmp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  transition: border-color .2s;
+}
+.cmp-card.winner { border: 2px solid var(--accent); }
+
+.cmp-mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-hint);
+  margin-bottom: 10px;
+}
+.cmp-mode svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+.cmp-price { font-size: 24px; font-weight: 600; color: var(--text); margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+.cmp-rub { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+.badge { font-size: 11px; padding: 3px 10px; border-radius: 999px; display: inline-block; font-weight: 500; }
+.badge-green { background: var(--accent-light); color: var(--accent); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.winner-badge { background: var(--accent); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; font-weight: 500; }
+
+.result-card {
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.result-label { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+.result-total { font-size: 40px; font-weight: 600; color: var(--accent); line-height: 1; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.result-rub { font-size: 16px; color: var(--text-muted); margin-bottom: 20px; }
+
+.breakdown { display: flex; flex-direction: column; }
+.brow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.brow:last-child { border-bottom: none; }
+.brow-l { color: var(--text-muted); }
+.brow-v { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.brow-total {
+  border-top: 2px solid var(--border-strong) !important;
+  margin-top: 4px;
+  padding-top: 10px !important;
+  font-size: 14px;
+}
+.brow-total .brow-l { color: var(--text); font-weight: 500; }
+.brow-total .brow-v { color: var(--accent); font-size: 16px; }
+
+.warn {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--amber);
+  margin-bottom: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.actions { display: flex; gap: 10px; margin-top: 4px; }
+.actions .btn-ghost, .actions .btn-primary { flex: 1; justify-content: center; }
+
+.settings-modal {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.08);
+}
+.settings-modal.open { display: block; animation: fadeIn .2s ease; }
+
+.pin-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.pin-row input { max-width: 140px; letter-spacing: .15em; }
+.pin-err { font-size: 12px; color: #DC2626; }
+
+.rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rate-item { display: flex; flex-direction: column; gap: 5px; }
+.rate-item label { font-size: 12px; color: var(--text-muted); }
+.rate-item input { font-size: 14px; }
+
+.section-sep {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+.save-row { display: flex; gap: 10px; margin-top: 16px; }
+
+.cbr-row { display: flex; gap: 10px; align-items: center; }
+.cbr-row input { max-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 560px) {
+  .page { padding: 16px 12px 60px; }
+  .header { flex-direction: column; gap: 12px; }
+  .steps-bar { overflow-x: auto; }
+  .step-btn .label { display: none; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .metrics-strip { grid-template-columns: 1fr 1fr; }
+  .result-total { font-size: 30px; }
+  .tags { gap: 6px; }
+  .tag { padding: 8px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M1 3h22M1 3l4 18h14l4-18M9 8v8M15 8v8"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">Калькулятор доставки</div>
+        <div class="logo-sub">Китай → Россия</div>
+      </div>
+    </div>
+    <button class="btn-settings" onclick="toggleSettings()">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Ставки агента
+    </button>
+  </div>
+
+  <div class="settings-modal" id="settings-modal">
+    <div id="settings-lock">
+      <div class="card-title">Настройки агента — защищено паролем</div>
+      <div class="pin-row">
+        <input type="password" id="pin-input" placeholder="Введите пароль" onkeydown="if(event.key==='Enter')checkPin()">
+        <button class="btn-primary" onclick="checkPin()" style="padding:9px 18px">Войти</button>
+        <span class="pin-err" id="pin-err"></span>
+      </div>
+    </div>
+    <div id="settings-edit" style="display:none">
+      <div class="card-title">Ставки доставки</div>
+      <div class="rate-grid">
+        <div class="rate-item"><label>ЖД, $/м³</label><input type="number" id="s-zhd" value="370"></div>
+        <div class="rate-item"><label>Авто, $/м³</label><input type="number" id="s-auto" value="250"></div>
+        <div class="rate-item"><label>Забор по Китаю, $/адрес</label><input type="number" id="s-pickup" value="0.25" step="0.01"></div>
+        <div class="rate-item"><label>Терминал РФ, ₽</label><input type="number" id="s-terminal" value="12000"></div>
+        <div class="rate-item"><label>Доставка до Москвы, $/м³</label><input type="number" id="s-delivery" value="20"></div>
+        <div class="rate-item"><label>Таможенное оформление, ₽</label><input type="number" id="s-customs" value="15000"></div>
+        <div class="rate-item"><label>Комиссия агента, %</label><input type="number" id="s-agent" value="5"></div>
+        <div class="rate-item"><label>Маркировка ЧЗ, $/м³</label><input type="number" id="s-marking" value="0.15" step="0.01"></div>
+        <div class="rate-item"><label>Услуга ЧЗ, ₽/м³</label><input type="number" id="s-cz" value="10"></div>
+        <div class="rate-item"><label>НДС, %</label><input type="number" id="s-vat" value="22"></div>
+        <div class="rate-item"><label>Экспортная декл., $/поставщик</label><input type="number" id="s-decl" value="50"></div>
+        <div class="rate-item"><label>Банковская комиссия к курсу, %</label><input type="number" id="s-bank" value="4"></div>
+      </div>
+      <hr class="section-sep">
+      <div class="card-title">Стоимость доп. услуг, ₽</div>
+      <div class="rate-grid">
+        <div class="rate-item"><label>Регистрация участником ВЭД</label><input type="number" id="s-ved" value="3000"></div>
+        <div class="rate-item"><label>Контракт с фабрикой</label><input type="number" id="s-contract" value="10000"></div>
+        <div class="rate-item"><label>Документы (Пакинг, Инвойс)</label><input type="number" id="s-docs" value="8000"></div>
+        <div class="rate-item"><label>Получение ЭЦП</label><input type="number" id="s-ectp" value="8000"></div>
+        <div class="rate-item"><label>Сертификация</label><input type="number" id="s-cert" value="15000"></div>
+      </div>
+      <div class="save-row">
+        <button class="btn-primary" onclick="saveSettings()">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Применить ставки
+        </button>
+        <button class="btn-ghost" onclick="lockSettings()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps-bar">
+    <button class="step-btn done" id="sp1" onclick="goStep(1)">
+      <span class="num"><span>1</span></span>
+      <span class="label">Груз</span>
+    </button>
+    <button class="step-btn active" id="sp2">
+      <span class="num"><span>2</span></span>
+      <span class="label">Параметры</span>
+    </button>
+    <button class="step-btn" id="sp3">
+      <span class="num"><span>3</span></span>
+      <span class="label">Услуги</span>
+    </button>
+    <button class="step-btn" id="sp4">
+      <span class="num"><span>4</span></span>
+      <span class="label">Результат</span>
+    </button>
+  </div>
+
+  <!-- ШАГ 1 -->
+  <div class="panel visible" id="panel1">
+    <div class="card">
+      <div class="card-title">Тип товара — влияет на таможенную пошлину</div>
+      <div class="frow">
+        <div class="tags" id="goods-tags">
+          <button class="tag on" data-duty="0.10">👕 Одежда / Текстиль<span class="tag-sub">Пошлина 10%</span></button>
+          <button class="tag" data-duty="0.12">📱 Электроника<span class="tag-sub">Пошлина 12%</span></button>
+          <button class="tag" data-duty="0.05">🪑 Мебель / Декор<span class="tag-sub">Пошлина 5%</span></button>
+          <button class="tag" data-duty="0.08">🔧 Инструменты<span class="tag-sub">Пошлина 8%</span></button>
+          <button class="tag" data-duty="0.10">📦 Другое<span class="tag-sub">Пошлина 10%</span></button>
+        </div>
+      </div>
+      <div class="frow" style="margin-bottom:0">
+        <span class="flabel">Нужна маркировка Честный знак?</span>
+        <div class="seg" id="marking-seg">
+          <button class="on" data-val="1">Да, нужна</button>
+          <button data-val="0">Нет</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <div></div>
+      <button class="btn-primary" onclick="goStep(2)">
+        Далее
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ШАГ 2 -->
+  <div class="panel" id="panel2">
+    <div class="card">
+      <div class="card-title">Размеры одного короба</div>
+      <div class="grid3" style="margin-bottom:16px">
+        <div class="frow" style="margin-bottom:0"><span class="flabel">Длина, см</span><input type="number" id="len" value="60" min="1"></div>
+        <div class="frow" style="margin-bottom:0"><span class="flabel">Ширина, см</span><input type="number" id="wid" value="40" min="1"></div>
+        <div class="frow" style="margin-bottom:0"><span class="flabel">Высота, см</span><input type="number" id="hei" value="30" min="1"></div>
+      </div>
+      <div class="card-title">Параметры партии</div>
+      <div class="grid4" style="margin-bottom:16px">
+        <div class="frow" style="margin-bottom:0"><span class="flabel">Вес короба, кг</span><input type="number" id="wgt" value="40" min="0.1"></div>
+        <div class="frow" style="margin-bottom:0"><span class="flabel">Кол-во коробов</span><input type="number" id="boxes" value="100" min="1"></div>
+        <div class="frow" style="margin-bottom:0"><span class="flabel">Ед. в коробе</span><input type="number" id="units" value="100" min="1"></div>
+        <div class="frow" style="margin-bottom:0"><span class="flabel">Цена ед., $</span><input type="number" id="price" value="1" min="0.01" step="0.01"></div>
+      </div>
+      <div class="frow" style="margin-bottom:0">
+        <span class="flabel">Количество поставщиков</span>
+        <div class="seg" id="suppliers-seg">
+          <button class="on" data-val="1">1</button>
+          <button data-val="2">2–3</button>
+          <button data-val="5">4–5</button>
+          <button data-val="10">6–10</button>
+          <button data-val="20">10+</button>
+        </div>
+      </div>
+    </div>
+    <div class="metrics-strip">
+      <div class="metric"><div class="metric-l">Объём партии, м³</div><div class="metric-v" id="m-vol">7.20</div></div>
+      <div class="metric"><div class="metric-l">Общий вес, кг</div><div class="metric-v" id="m-wgt">4 000</div></div>
+      <div class="metric"><div class="metric-l">Стоимость партии, $</div><div class="metric-v" id="m-val">10 000</div></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goStep(1)">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Назад
+      </button>
+      <button class="btn-primary" onclick="goStep(3)">
+        Далее
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ШАГ 3 -->
+  <div class="panel" id="panel3">
+    <div class="card">
+      <div class="tog-row">
+        <div>
+          <div class="tog-label">Курс ЦБ РФ, ₽ за $</div>
+          <div class="tog-sub"><a href="https://www.cbr.ru/currency_base/daily/" target="_blank">↗ cbr.ru — актуальный курс</a> · введите вручную</div>
+        </div>
+        <div class="cbr-row">
+          <input type="number" id="cbr" value="82" min="50" max="300" style="width:90px">
+        </div>
+      </div>
+      <div class="tog-row">
+        <div>
+          <div class="tog-label">Экспортная декларация</div>
+          <div class="tog-sub" id="decl-sub">$50 × 5 поставщиков = $250</div>
+        </div>
+        <div class="tog on" id="tog-decl" onclick="togToggle('decl')"></div>
+      </div>
+      <div class="tog-row">
+        <div>
+          <div class="tog-label">Регистрация участником ВЭД</div>
+          <div class="tog-sub" id="sub-ved">3 000 ₽</div>
+        </div>
+        <div class="tog" id="tog-ved" onclick="togToggle('ved')"></div>
+      </div>
+      <div class="tog-row">
+        <div>
+          <div class="tog-label">Контракт с фабрикой (Китай)</div>
+          <div class="tog-sub" id="sub-contract">10 000 ₽</div>
+        </div>
+        <div class="tog" id="tog-contract" onclick="togToggle('contract')"></div>
+      </div>
+      <div class="tog-row">
+        <div>
+          <div class="tog-label">Документы (Пакинг, Инвойс)</div>
+          <div class="tog-sub" id="sub-docs">8 000 ₽</div>
+        </div>
+        <div class="tog" id="tog-docs" onclick="togToggle('docs')"></div>
+      </div>
+      <div class="tog-row">
+        <div>
+          <div class="tog-label">Получение ЭЦП</div>
+          <div class="tog-sub" id="sub-ectp">8 000 ₽</div>
+        </div>
+        <div class="tog" id="tog-ectp" onclick="togToggle('ectp')"></div>
+      </div>
+      <div class="tog-row">
+        <div>
+          <div class="tog-label">Сертификация товара</div>
+          <div class="tog-sub" id="sub-cert">~15 000 ₽ (предварительно)</div>
+        </div>
+        <div class="tog" id="tog-cert" onclick="togToggle('cert')"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goStep(2)">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 19"/></svg>
+        Назад
+      </button>
+      <button class="btn-primary" onclick="goStep(4)">
+        Рассчитать
+        <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ШАГ 4 -->
+  <div class="panel" id="panel4">
+    <div class="compare-grid">
+      <div class="cmp-card" id="cmp-zhd">
+        <div class="cmp-mode">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2M8 21v-2M16 21v-2"/></svg>
+          ЖД доставка
+        </div>
+        <div class="cmp-price" id="zhd-usd">—</div>
+        <div class="cmp-rub" id="zhd-rub">—</div>
+        <span class="badge badge-green">25–30 дней</span>
+      </div>
+      <div class="cmp-card" id="cmp-auto">
+        <div class="cmp-mode">
+          <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          Авто доставка
+        </div>
+        <div class="cmp-price" id="auto-usd">—</div>
+        <div class="cmp-rub" id="auto-rub">—</div>
+        <span class="badge badge-amber">18–22 дня</span>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-label" id="res-label">Рекомендуемый вариант · итого к оплате</div>
+      <div class="result-total" id="res-total">—</div>
+      <div class="result-rub" id="res-rub">—</div>
+      <div class="grid4">
+        <div class="metric"><div class="metric-l">За 1 кг</div><div class="metric-v" id="res-kg">—</div></div>
+        <div class="metric"><div class="metric-l">За 1 м³</div><div class="metric-v" id="res-m3">—</div></div>
+        <div class="metric"><div class="metric-l">Объём</div><div class="metric-v" id="res-vol">—</div></div>
+        <div class="metric"><div class="metric-l">Курс оплаты</div><div class="metric-v" id="res-rate">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Разбивка затрат <span id="bd-mode" style="font-weight:400;opacity:.6"></span></div>
+      <div class="breakdown" id="breakdown-body"></div>
+    </div>
+
+    <div id="fullwarn" class="warn" style="display:none">
+      ⚠️ Объём или вес превышает норму сборного груза (82 м³ / 20 т). Уточните у менеджера стоимость целого автомобиля.
+    </div>
+
+    <div class="actions">
+      <button class="btn-ghost" onclick="goStep(1)">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.4"/></svg>
+        Новый расчёт
+      </button>
+      <button class="btn-primary" onclick="window.print()">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Распечатать / PDF
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const RATES = {
+  zhd:370, auto:250, pickup:0.25, terminal:12000,
+  delivery:20, customs:15000, agent:5, marking:0.15,
+  cz:10, vat:22, decl:50, bank:4,
+  ved:3000, contract:10000, docs:8000, ectp:8000, cert:15000
+};
+
+const S = {
+  duty:0.10, marking:1,
+  len:60, wid:40, hei:30, wgt:40, boxes:100, units:100, price:1, suppliers:5,
+  decl:1, ved:0, contract:0, docs:0, ectp:0, cert:0
+};
+
+const PIN = '1234';
+
+function vol(){ return (S.len/100)*(S.wid/100)*(S.hei/100)*S.boxes; }
+function totalWgt(){ return S.wgt * S.boxes; }
+function partyCost(){ return S.price * S.units * S.boxes; }
+
+function calcMode(freightRate){
+  const v = Math.max(vol(), 1);
+  const cbr = parseFloat(document.getElementById('cbr').value) || 82;
+  const rateWithBank = cbr * (1 + RATES.bank / 100);
+  const vatRate = RATES.vat / 100;
+
+  const pickupUSD    = RATES.pickup * S.suppliers;
+  const freightUSD   = freightRate * v;
+  const declUSD      = S.decl ? RATES.decl * S.suppliers : 0;
+  const terminalUSD  = RATES.terminal / rateWithBank;
+  const deliveryUSD  = RATES.delivery * v;
+  const customsUSD   = RATES.customs / rateWithBank;
+  const agentUSD     = (RATES.agent / 100) * partyCost();
+  const markingUSD   = S.marking ? RATES.marking * v : 0;
+  const czUSD        = S.marking ? RATES.cz * v / rateWithBank : 0;
+  const dutyUSD      = partyCost() * S.duty;
+  const ndsBase      = partyCost() + dutyUSD + freightUSD;
+  const ndsUSD       = ndsBase * vatRate;
+  const certUSD      = S.cert     ? RATES.cert     / rateWithBank : 0;
+  const vedUSD       = S.ved      ? RATES.ved      / rateWithBank : 0;
+  const contractUSD  = S.contract ? RATES.contract / rateWithBank : 0;
+  const docsUSD      = S.docs     ? RATES.docs     / rateWithBank : 0;
+  const ectpUSD      = S.ectp     ? RATES.ectp     / rateWithBank : 0;
+  const goodsUSD     = partyCost();
+
+  const totalUSD = pickupUSD + freightUSD + declUSD + terminalUSD + deliveryUSD +
+    customsUSD + agentUSD + markingUSD + czUSD + dutyUSD + ndsUSD +
+    certUSD + vedUSD + contractUSD + docsUSD + ectpUSD + goodsUSD;
+
+  return {
+    totalUSD, totalRUB: totalUSD * rateWithBank, rateWithBank,
+    lines:[
+      {l:'Стоимость товара',                        v:goodsUSD},
+      {l:'Фрахт (перевозка)',                        v:freightUSD},
+      {l:'Забор груза по Китаю',                     v:pickupUSD},
+      {l:'Экспортная декларация',                    v:declUSD,   hide:!S.decl},
+      {l:'Терминальные расходы в РФ',                v:terminalUSD},
+      {l:'Доставка до Москвы',                       v:deliveryUSD},
+      {l:'Таможенное оформление',                    v:customsUSD},
+      {l:'Комиссия агента '+RATES.agent+'%',         v:agentUSD},
+      {l:'Маркировка + Честный знак',                v:markingUSD+czUSD, hide:!S.marking},
+      {l:'Таможенная пошлина '+Math.round(S.duty*100)+'%', v:dutyUSD},
+      {l:'НДС '+RATES.vat+'%',                       v:ndsUSD},
+      {l:'Сертификация',                             v:certUSD,   hide:!S.cert},
+      {l:'Доп. документы',                           v:vedUSD+contractUSD+docsUSD+ectpUSD, hide:!(S.ved||S.contract||S.docs||S.ectp)},
+    ]
+  };
+}
+
+function u(n){ return '$\u202f' + Math.round(n).toLocaleString('ru'); }
+function r(n){ return Math.round(n).toLocaleString('ru') + '\u202f₽'; }
+
+function updateMetrics(){
+  const v = vol(), w = totalWgt(), p = partyCost();
+  document.getElementById('m-vol').textContent = v.toFixed(2);
+  document.getElementById('m-wgt').textContent = Math.round(w).toLocaleString('ru');
+  document.getElementById('m-val').textContent = Math.round(p).toLocaleString('ru');
+  document.getElementById('decl-sub').textContent =
+    '$'+RATES.decl+' × '+S.suppliers+' поставщиков = $'+Math.round(RATES.decl*S.suppliers);
+  ['ved','contract','docs','ectp','cert'].forEach(k=>{
+    const el = document.getElementById('sub-'+k);
+    if(el) el.textContent = Math.round(RATES[k]).toLocaleString('ru')+' ₽';
+  });
+}
+
+function renderResult(){
+  const zhd  = calcMode(RATES.zhd);
+  const auto = calcMode(RATES.auto);
+  const v = vol(), w = totalWgt();
+
+  document.getElementById('zhd-usd').textContent  = u(zhd.totalUSD);
+  document.getElementById('zhd-rub').textContent  = r(zhd.totalRUB);
+  document.getElementById('auto-usd').textContent = u(auto.totalUSD);
+  document.getElementById('auto-rub').textContent = r(auto.totalRUB);
+
+  const isZhd   = zhd.totalUSD <= auto.totalUSD;
+  const winner  = isZhd ? zhd : auto;
+  const modeName = isZhd ? 'ЖД доставка' : 'Авто доставка';
+
+  document.getElementById('cmp-zhd').className  = 'cmp-card'+(isZhd?' winner':'');
+  document.getElementById('cmp-auto').className = 'cmp-card'+(!isZhd?' winner':'');
+  document.getElementById('res-label').textContent = modeName + ' — рекомендуем';
+  document.getElementById('res-total').textContent = u(winner.totalUSD);
+  document.getElementById('res-rub').textContent   = r(winner.totalRUB);
+  document.getElementById('res-kg').textContent    = u(winner.totalUSD / Math.max(w,1));
+  document.getElementById('res-m3').textContent    = u(winner.totalUSD / Math.max(v,0.01));
+  document.getElementById('res-vol').textContent   = v.toFixed(2)+' м³';
+  document.getElementById('res-rate').textContent  = winner.rateWithBank.toFixed(2)+' ₽';
+  document.getElementById('bd-mode').textContent   = '· '+modeName;
+
+  const lines = winner.lines.filter(l=>!l.hide);
+  document.getElementById('breakdown-body').innerHTML =
+    lines.map(l=>`<div class="brow"><span class="brow-l">${l.l}</span><span class="brow-v">${u(l.v)}</span></div>`).join('')+
+    `<div class="brow brow-total"><span class="brow-l">Итого к оплате</span><span class="brow-v">${u(winner.totalUSD)}<span style="font-size:13px;color:var(--text-muted);font-weight:400;margin-left:10px">${r(winner.totalRUB)}</span></span></div>`;
+
+  document.getElementById('fullwarn').style.display = (v>82||w>20000)?'flex':'none';
+}
+
+function goStep(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('panel'+i).className = 'panel'+(i===n?' visible':'');
+    const sp = document.getElementById('sp'+i);
+    if(!sp) return;
+    if(i<n)       sp.className='step-btn done';
+    else if(i===n) sp.className='step-btn active';
+    else           sp.className='step-btn';
+  });
+  if(n===4) renderResult();
+  updateMetrics();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.querySelectorAll('#goods-tags .tag').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#goods-tags .tag').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    S.duty = parseFloat(btn.dataset.duty);
+  });
+});
+
+document.querySelectorAll('#marking-seg button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#marking-seg button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on'); S.marking = parseInt(btn.dataset.val);
+  });
+});
+
+document.querySelectorAll('#suppliers-seg button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#suppliers-seg button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on'); S.suppliers = parseInt(btn.dataset.val);
+    updateMetrics();
+  });
+});
+
+['len','wid','hei','wgt','boxes','units','price'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',e=>{
+    S[id]=parseFloat(e.target.value)||0; updateMetrics();
+  });
+});
+
+function togToggle(key){
+  S[key]=S[key]?0:1;
+  document.getElementById('tog-'+key).className='tog'+(S[key]?' on':'');
+}
+
+function toggleSettings(){
+  const m = document.getElementById('settings-modal');
+  m.classList.toggle('open');
+}
+function checkPin(){
+  if(document.getElementById('pin-input').value===PIN){
+    document.getElementById('settings-lock').style.display='none';
+    document.getElementById('settings-edit').style.display='block';
+    syncUI();
+  } else {
+    document.getElementById('pin-err').textContent='Неверный пароль';
+  }
+}
+function lockSettings(){
+  document.getElementById('settings-modal').classList.remove('open');
+  document.getElementById('settings-lock').style.display='block';
+  document.getElementById('settings-edit').style.display='none';
+  document.getElementById('pin-input').value='';
+  document.getElementById('pin-err').textContent='';
+}
+function syncUI(){
+  const m={zhd:'s-zhd',auto:'s-auto',pickup:'s-pickup',terminal:'s-terminal',delivery:'s-delivery',
+    customs:'s-customs',agent:'s-agent',marking:'s-marking',cz:'s-cz',vat:'s-vat',decl:'s-decl',bank:'s-bank',
+    ved:'s-ved',contract:'s-contract',docs:'s-docs',ectp:'s-ectp',cert:'s-cert'};
+  Object.entries(m).forEach(([k,id])=>{ document.getElementById(id).value=RATES[k]; });
+}
+function saveSettings(){
+  const m={zhd:'s-zhd',auto:'s-auto',pickup:'s-pickup',terminal:'s-terminal',delivery:'s-delivery',
+    customs:'s-customs',agent:'s-agent',marking:'s-marking',cz:'s-cz',vat:'s-vat',decl:'s-decl',bank:'s-bank',
+    ved:'s-ved',contract:'s-contract',docs:'s-docs',ectp:'s-ectp',cert:'s-cert'};
+  Object.entries(m).forEach(([k,id])=>{ RATES[k]=parseFloat(document.getElementById(id).value)||RATES[k]; });
+  updateMetrics(); lockSettings();
+}
+
+updateMetrics(); goStep(1);
+</script>
+</body>
+</html>
